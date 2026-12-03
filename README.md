@@ -1,5 +1,7 @@
 # Langfuse 可观测平台（langfuse）
 
+[![Check and build](https://github.com/0x00-Migration/app-langfuse-ibh4/actions/workflows/check.yml/badge.svg)](https://github.com/0x00-Migration/app-langfuse-ibh4/actions/workflows/check.yml)
+
 Star Hunter 千星项目迁移挑战赛项目，参赛账号 `ibh4`，应用 ID `langfuse`。
 
 把上游 **Langfuse 4.92.0** 的完整可观测平台搬进 Dopame OS：注册登录、项目与 API 密钥、调用链上报与追踪、提示词版本、数据集与评分都在本机运行。PostgreSQL、ClickHouse、Redis、MinIO、Langfuse Web 与 Worker 全部随安装包携带，不需要 Docker、不需要联网、不需要现场安装任何服务。
@@ -78,12 +80,17 @@ python3 scripts/fetch-runtime.py --force  # 强制重建
 
 ```bash
 # Ubuntu 24.04 / x86_64
-bash scripts/wsl-bootstrap.sh      # 安装 acdev 1.2.3、Bun 1.4.5、bison/flex 等
+curl -fsSL https://pkgs.dopame.ai/acdev/install.sh | sh -s -- --version 1.2.3
+export PATH="$HOME/.acdev/bin:$PATH"
+curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
+sudo apt-get install -y build-essential bison flex
 bun install --frozen-lockfile
 python3 scripts/fetch-runtime.py   # 下载/编译运行时（约 10 分钟）
 acdev check --platform linux
 acdev build                        # 输出 .acde/
 ```
+
+CI（GitHub Actions，`ubuntu-24.04`）使用同样的步骤：安装 acdev 1.2.3 与 Bun、缓存运行时、构建 `rootfs.tar.gz`、`acdev check/build` 并上传 `.acde` artifact。
 
 首次启动把运行时解包到数据目录（约 30–90 秒），然后初始化 PostgreSQL、执行迁移、启动 Web/Worker；启动页会显示每个阶段。
 
