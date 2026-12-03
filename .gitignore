@@ -1,2 +1,7 @@
 node_modules/
 .acde/
+.cache/
+public/runtime/
+build/
+*.log
+__pycache__/

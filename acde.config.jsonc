@@ -1,27 +1,218 @@
 {
+  "actions": [
+    {
+      "name": "get_status",
+      "description": "Return whether the local Langfuse stack is ready, plus project id/name and startup timing. Call this before other actions when the app was just opened.",
+      "inputSchema": { "type": "object", "properties": {} },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ready": { "type": "boolean" },
+          "phase": { "type": "string" },
+          "message": { "type": "string" },
+          "elapsedMs": { "type": "number" },
+          "projectId": { "type": "string" },
+          "projectName": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "get_project_keys",
+      "description": "Return the local project's Langfuse public key, secret key, project id and organization id. Use the keys for the Langfuse OTel or public API.",
+      "inputSchema": { "type": "object", "properties": {} },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "publicKey": { "type": "string" },
+          "secretKey": { "type": "string" },
+          "projectId": { "type": "string" },
+          "projectName": { "type": "string" },
+          "organizationId": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "ingest_test_trace",
+      "description": "Send one test LLM trace to the local Langfuse through the OpenTelemetry endpoint and wait until it is indexed. Returns the trace id and name; the trace then appears under Tracing in the UI.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "Trace name shown in the UI" },
+          "question": { "type": "string", "description": "Optional test question stored as trace input" },
+          "answer": { "type": "string", "description": "Optional test answer stored as trace output" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "traceId": { "type": "string" },
+          "spanId": { "type": "string" },
+          "name": { "type": "string" },
+          "indexed": { "type": "boolean" },
+          "projectId": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "list_traces",
+      "description": "List the most recent root traces stored in the local ClickHouse database, newest first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Maximum number of traces, default 20" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "traceId": { "type": "string" },
+                "name": { "type": "string" },
+                "startTime": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "search_traces",
+      "description": "Search local traces by name (case-insensitive substring) and return matching trace ids.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": { "type": "string", "description": "Text to search in trace names" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "traceId": { "type": "string" },
+                "name": { "type": "string" },
+                "startTime": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "create_prompt_version",
+      "description": "Create a new text prompt or a new version of an existing prompt, and mark it active. Calling it twice with the same name produces version 2 and publishes it.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["name", "prompt"],
+        "properties": {
+          "name": { "type": "string", "description": "Prompt name" },
+          "prompt": { "type": "string", "description": "Prompt text" },
+          "labels": { "type": "array", "items": { "type": "string" }, "description": "Optional labels, e.g. production" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "version": { "type": "number" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "create_dataset",
+      "description": "Create (or return) a dataset in the local Langfuse project.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "create_dataset_item",
+      "description": "Add one item (input and optional expected output) to a dataset.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["datasetName"],
+        "properties": {
+          "datasetName": { "type": "string" },
+          "input": {},
+          "expectedOutput": {}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "datasetName": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "score_trace",
+      "description": "Attach a numeric score to a trace by trace id. Use this to grade a trace created by ingest_test_trace.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["traceId", "name", "value"],
+        "properties": {
+          "traceId": { "type": "string" },
+          "name": { "type": "string", "description": "Score name, e.g. quality" },
+          "value": { "type": "number" },
+          "comment": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    }
+  ],
   "$schema": "./acde.config.schema.json",
-  // A window app: a plain web page (index.html), with an optional backend in server.ts. System features come from
-  // acde:* modules (import { fs } from 'acde:fs'), granted by capabilities. For editor types write
-  // /// <reference types="@acde/api/app" /> (the app modules; shell modules are only for desktops and their own apps).
   "type": "app",
-  "id": "my-app",
-  "label": "My App",
-  // icon: a freedesktop icon name (application-x-executable, accessories-calculator …) or an .svg / .png in the project (like "icon.svg"),
-  // copied into the package at build time.
-  "icon": "application-x-executable",
-  "entry": "index.html",
-  // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
-  // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
-  // "fs": { "roots": ["documents"] }
-  // (desktop, documents, downloads, music, pictures, videos).
+  "id": "langfuse",
+  "label": "Langfuse 可观测平台",
+  "icon": "icon.svg",
+  "entry": "bootstrap.html",
+  "size": [1440, 900],
+  "heapMb": 4096,
   "capabilities": {},
-  // optional: capabilities the app can run without; they are not imported statically but taken with
-  // await import('acde:<name>'), which rejects where the platform lacks them.
   "optional": [],
-  // services: desktop services the app uses (import 'acde:<name>'); not the name of a system module.
   "services": [],
-  // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
-  // schemes: the URL schemes whose links it opens (lower case, without the colon).
   "requests": [],
-  "schemes": []
+  "schemes": [],
+  "backend": {
+    "entry": "server.ts",
+    "port": 3000
+  }
 }
