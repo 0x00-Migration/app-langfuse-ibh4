@@ -221,7 +221,9 @@ def extract_layer(blob: Path, root: Path) -> None:
                     continue
                 with open(dest, "wb") as output:
                     shutil.copyfileobj(source, output, 1 << 20)
-                os.chmod(dest, member.mode & 0o777)
+                # 镜像里有 /etc/gshadow 这类 000 权限的文件；CI 以非 root 运行，
+                # 打包时需要能读取，因此补上所有者读写位（保留可执行位）。
+                os.chmod(dest, (member.mode & 0o777) | 0o600)
 
 
 def layer_marker(digest: str) -> Path:

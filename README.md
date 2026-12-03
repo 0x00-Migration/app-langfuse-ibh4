@@ -69,7 +69,7 @@ Bun 后端（acde 私有 Unix socket）
 - ClickHouse `26.3.77.6` LTS（官方 release + sha512 校验）；
 - MinIO（Chainguard 镜像固定 digest `sha256:29e32381bc88…`）。
 
-输出 `public/runtime/rootfs.tar.gz` 与 `manifest.json`（版本、镜像层 digest、rootfs 大小、archive sha256）。运行时约 2.2 GB，压缩后约 600 MB；构建脚本在 CI 中运行，仓库不提交大文件。
+输出 `public/runtime/rootfs.tar.gz` 与 `manifest.json`（版本、镜像层 digest、rootfs 大小、archive sha256）。运行时解包后约 2.2 GB，压缩包 645 MB；构建脚本在 CI 中运行，仓库不提交大文件。
 
 ```bash
 python3 scripts/fetch-runtime.py          # 已存在则跳过
